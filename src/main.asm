@@ -1,42 +1,38 @@
-; ============================================================================
 ; MiniVM-16 - 16-bit Custom Virtual Machine & Interactive Assembler
-; File: src/main.asm
-; Target Environment: EMU8086
-; ============================================================================
 
 .MODEL SMALL
 .STACK 100h
 
 .DATA
     ; --- Virtual CPU State ---
-    V_REGS      DW 4 DUP(0)         ; R0, R1, R2, R3 (16-bit each)
-    V_IP        DW 0                ; Virtual Instruction Pointer
-    V_ZF        DB 0                ; Virtual Zero Flag (0 or 1)
-    V_MEM       DB 256 DUP(0)       ; 256-byte Virtual Data Memory
-    V_PROG      DB 256 DUP(0)       ; 256-byte Virtual Program Buffer
-    PROG_LEN    DW 0                ; Assembled program size in bytes
+    V_REGS      DW 4 DUP(0)         
+    V_IP        DW 0                
+    V_ZF        DB 0                
+    V_MEM       DB 256 DUP(0)       
+    V_PROG      DB 256 DUP(0)       
+    PROG_LEN    DW 0                
 
     ; --- Built-in Demo Program (38 bytes) for Quick Presentation ---
-    DEMO_PROG   DB 01h, 00h, 0Ah, 00h   ; 00h: MOVI R0, 10
-                DB 01h, 01h, 14h, 00h   ; 04h: MOVI R1, 20
-                DB 03h, 00h, 01h        ; 08h: ADD  R0, R1      (R0 = 30)
-                DB 06h, 10h, 00h        ; 0Bh: STORE 10h, R0    (MEM[10h] = 30)
-                DB 01h, 02h, 03h, 00h   ; 0Eh: MOVI R2, 3       (Loop counter = 3)
-                DB 01h, 03h, 01h, 00h   ; 12h: MOVI R3, 1       (Step = 1)
-                DB 08h, 22h, 00h        ; 16h: JZ   22h         (Exit if ZF == 1)
-                DB 03h, 00h, 01h        ; 19h: ADD  R0, R1      (R0 += 20)
-                DB 04h, 02h, 03h        ; 1Ch: SUB  R2, R3      (R2 -= 1, sets ZF)
-                DB 07h, 16h, 00h        ; 1Fh: JMP  16h         (Repeat loop)
-                DB 05h, 01h, 10h        ; 22h: LOAD R1, 10h     (R1 = MEM[10h])
-                DB 0FFh                 ; 25h: HLT
+    DEMO_PROG   DB 01h, 00h, 0Ah, 00h   
+                DB 01h, 01h, 14h, 00h   
+                DB 03h, 00h, 01h        
+                DB 06h, 10h, 00h        
+                DB 01h, 02h, 03h, 00h   
+                DB 01h, 03h, 01h, 00h   
+                DB 08h, 22h, 00h        
+                DB 03h, 00h, 01h        
+                DB 04h, 02h, 03h       
+                DB 07h, 16h, 00h        
+                DB 05h, 01h, 10h        
+                DB 0FFh                 
     DEMO_LEN    EQU $ - DEMO_PROG
 
     ; --- DOS Buffered Input (INT 21h / AH=0Ah) ---
-    IN_BUF      DB 40               ; Max characters
-                DB 0                ; Actual characters read
-                DB 40 DUP(0)        ; Input buffer
+    IN_BUF      DB 40               
+                DB 0                
+                DB 40 DUP(0)        
 
-    ; --- Mnemonics & Monitor Commands (Null-terminated) ---
+    ; Mnemonics & Monitor Commands (Null-terminated)
     STR_MOVI    DB 'MOVI', 0
     STR_MOV     DB 'MOV', 0
     STR_ADD     DB 'ADD', 0
@@ -93,9 +89,7 @@ MAIN PROC
     LEA DX, MSG_INTRO
     CALL PRINT_STR
 
-; ============================================================================
-; INTERACTIVE MINI-ASSEMBLER & MONITOR LOOP
-; ============================================================================
+
 ASM_LOOP:
     MOV AX, PROG_LEN
     CALL PRINT_HEX16
@@ -230,10 +224,8 @@ ASM_FULL_ERR:
     CALL PRINT_STR
     JMP ASM_LOOP
 
-; ----------------------------------------------------------------------------
 ; Assembler Handlers
-; ----------------------------------------------------------------------------
-ASM_MOVI:                       ; MOVI Rd, imm16 -> [01h] [dst] [lo] [hi]
+ASM_MOVI:                      
     CALL PARSE_REG
     JC ASM_SYNTAX_ERR
     MOV BL, AL
@@ -305,7 +297,7 @@ ASM_TWO_REG_COMMON:
     JC ASM_FULL_ERR
     JMP ASM_EMIT_OK
 
-ASM_LOAD:                       ; LOAD Rd, addr8 -> [05h] [dst] [addr8]
+ASM_LOAD:                       
     CALL PARSE_REG
     JC ASM_SYNTAX_ERR
     MOV BL, AL
@@ -328,7 +320,7 @@ ASM_LOAD:                       ; LOAD Rd, addr8 -> [05h] [dst] [addr8]
     JC ASM_FULL_ERR
     JMP ASM_EMIT_OK
 
-ASM_STORE:                      ; STORE addr8, Rs -> [06h] [addr8] [src]
+ASM_STORE:                      
     CALL PARSE_NUM8
     JC ASM_SYNTAX_ERR
     MOV BL, AL
@@ -388,9 +380,7 @@ ASM_EMIT_OK:
     CALL PRINT_STR
     JMP ASM_LOOP
 
-; ============================================================================
 ; FETCH - DECODE - EXECUTE CYCLE
-; ============================================================================
 START_VM:
     LEA DX, MSG_BANNER
     CALL PRINT_STR
@@ -566,9 +556,7 @@ VM_EXIT:
     INT 21h
 MAIN ENDP
 
-; ============================================================================
 ; MONITOR & PARSER HELPERS
-; ============================================================================
 
 RESET_VM_STATE PROC
     MOV V_IP, 0
@@ -875,9 +863,7 @@ EB_FULL:
     RET
 EMIT_BYTE ENDP
 
-; ============================================================================
 ; VM EXECUTION & OUTPUT HELPERS
-; ============================================================================
 
 FETCH_BYTE PROC
     MOV SI, V_IP
