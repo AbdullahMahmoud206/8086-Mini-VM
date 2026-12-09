@@ -1,10 +1,7 @@
-; MiniVM-16 - 16-bit Custom Virtual Machine & Interactive Assembler
-
 .MODEL SMALL
 .STACK 100h
 
 .DATA
-    ; --- Virtual CPU State ---
     V_REGS      DW 4 DUP(0)         
     V_IP        DW 0                
     V_ZF        DB 0                
@@ -12,7 +9,7 @@
     V_PROG      DB 256 DUP(0)       
     PROG_LEN    DW 0                
 
-    ; --- Built-in Demo Program (38 bytes) for Quick Presentation ---
+    ; Demo Program (38 bytes) for Quick Presentation
     DEMO_PROG   DB 01h, 00h, 0Ah, 00h   
                 DB 01h, 01h, 14h, 00h   
                 DB 03h, 00h, 01h        
@@ -32,7 +29,6 @@
                 DB 0                
                 DB 40 DUP(0)        
 
-    ; Mnemonics & Monitor Commands (Null-terminated)
     STR_MOVI    DB 'MOVI', 0
     STR_MOV     DB 'MOV', 0
     STR_ADD     DB 'ADD', 0
@@ -51,7 +47,7 @@
     STR_CLEAR   DB 'CLEAR', 0
     STR_LIST    DB 'LIST', 0
 
-    ; --- Console Messages ---
+    ; Console Messages 
     MSG_INTRO   DB '=== MiniVM-16 Interactive Assembler & Virtual Machine ===', 0Dh, 0Ah
                 DB 'ISA: MOVI, MOV, ADD, SUB, AND, OR, XOR, LOAD, STORE, JMP, JZ, HLT', 0Dh, 0Ah
                 DB 'Numbers: Decimal (10) or Hex (0Ah / 0x0A)', 0Dh, 0Ah
